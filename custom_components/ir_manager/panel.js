@@ -11,7 +11,7 @@ class IRManagerPanel extends HTMLElement {
     const root=this.shadowRoot
     const learning=['learn','again'].includes(op)
     const status=root.querySelector('output')
-    if(status)status.textContent=learning?'Wacht tot de led knippert. Richt de afstandsbediening op de BroadLink en druk één keer op de knop.':'Bezig…'
+    if(status)status.textContent=learning?'Wacht tot de led continu wit brandt. Richt de afstandsbediening op de BroadLink en druk één keer op de knop.':'Bezig…'
     const inputs=root.querySelectorAll('button,input,select')
     inputs.forEach(e=>e.disabled=true)
     try{
@@ -70,7 +70,7 @@ class IRManagerPanel extends HTMLElement {
     r.querySelector('main').append(s)
     s.innerHTML=`<div class="row"><h2></h2></div><small></small><div class="grid"></div>
     <strong>Knop inleren</strong><form><input required maxlength="60" aria-label="Knopnaam" placeholder="Bijv. Aan/uit" list="suggesties"><datalist id="suggesties"></datalist><button class="primary">Inleren</button></form>
-    <p>Houd de originele afstandsbediening klaar. Druk pas als de led knippert. Je hebt 30 seconden.</p>`
+    <p>Houd de originele afstandsbediening klaar. Druk pas als de led continu wit brandt. Je hebt 30 seconden.</p>`
     s.querySelector('h2').textContent=d.name
     s.querySelector('small').textContent=d.remote+' · '+(this.h.states[d.remote]?.state||'niet gevonden')
     const call=(op,args={})=>this.run(op,{device_id:d.id,...args})

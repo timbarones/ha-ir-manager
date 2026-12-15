@@ -1,10 +1,12 @@
-# IR Manager 0.1.0-beta.3
+<img src="custom_components/ir_manager/brand/icon.png" width="72" alt="IR Manager">
+
+# IR Manager 0.1.0-beta.4
 
 Voor een recente Home Assistant met de officiële Broadlink-integratie en een beschikbare remote-entiteit. Handmatige installatie. Maak vooraf een back-up.
 
 1. Pak de zip uit. Kopieer alleen de map ir_manager naar /config/custom_components/ zodat /config/custom_components/ir_manager/manifest.json bestaat. Laat andere integraties staan.
 2. Herstart Home Assistant volledig. Ga naar Instellingen → Apparaten & diensten → Integratie toevoegen → IR Manager. Bevestig en ververs de browser.
-3. Open als beheerder IR Manager. Voeg een apparaat toe en kies de BroadLink. Voer een knopnaam in en kies Inleren. Richt de originele IR-afstandsbediening op de RM4 Mini en druk bij het knipperen één keer. Controleer ook HA-meldingen.
+3. Open als beheerder IR Manager. Voeg een apparaat toe en kies de BroadLink. Voer een knopnaam in en kies Inleren. Richt de originele IR-afstandsbediening op de RM4 Mini en wacht tot de led continu wit brandt. Druk dan één keer op de gewenste knop. Controleer ook HA-meldingen.
 4. Test met een herkenbare knop zoals Volume −. Controleer de reactie op het apparaat zelf. Een afgeronde actie garandeert geen ontvangst. Gebruik Opnieuw inleren als de code niet werkt.
 5. Zoek in de integratie naar de nieuwe button-entiteit. Gebruik die in dashboards en automatiseringen via button.press.
 
@@ -24,4 +26,4 @@ Deze versie gebruikt een eigen integratiedomein. De eerste testversie blijft apa
 
 Vanaf 0.1.0-beta.3 krijgt ieder apparaat uit IR Manager een eigen vermelding onder **Instellingen → Apparaten & diensten → IR Manager → Apparaten**. Alle ingeleerde functies staan als afzonderlijke knoppen op de apparaatpagina. Je kunt het apparaat aan een ruimte toewijzen.
 
-Werk bij vanaf beta.2 via HACS en herstart Home Assistant. Laat de bestaande integratie staan. De unieke ID’s en opgeslagen IR-codes blijven gelijk. Verwijder je alleen de laatste knop, dan blijft het apparaat beschikbaar om nieuwe functies toe te voegen.
+Werk bij vanaf beta.2 of beta.3 via HACS en herstart Home Assistant. Laat de bestaande integratie staan. De unieke ID’s en opgeslagen IR-codes blijven gelijk. Verwijder je alleen de laatste knop, dan blijft het apparaat beschikbaar om nieuwe functies toe te voegen.
