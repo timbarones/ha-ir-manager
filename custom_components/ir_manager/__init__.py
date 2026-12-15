@@ -13,7 +13,9 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 DOMAIN = "ir_manager"
 PATH = "ir-manager"
+VERSION = "0.1.0-beta.6"
 URL = "/ir_manager_static/panel.js"
+PANEL_TAG = "ir-manager-panel-" + VERSION.replace(".", "-")
 PLATFORMS = [Platform.BUTTON, Platform.SWITCH]
 
 async def async_setup(hass, config):
@@ -27,9 +29,9 @@ async def async_setup_entry(hass, entry):
     hass.data[DOMAIN] = (entry, asyncio.Lock())
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await panel_custom.async_register_panel(
-        hass, webcomponent_name="ir-manager-panel", frontend_url_path=PATH,
+        hass, webcomponent_name=PANEL_TAG, frontend_url_path=PATH,
         sidebar_title="IR Manager", sidebar_icon="mdi:remote",
-        module_url=URL, require_admin=True)
+        module_url=f"{URL}?v={VERSION}", require_admin=True)
     return True
 
 async def async_unload_entry(hass, entry):

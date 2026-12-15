@@ -44,7 +44,7 @@ class IRManagerPanel extends HTMLElement {
     article{margin:0;padding:10px}article button:first-child{width:100%;min-height:60px;font-size:17px}
     article button+button{font-size:13px;border:0;padding:10px 6px}
     summary{cursor:pointer;font-weight:600}form{margin-top:12px}
-    </style><header><ha-menu-button></ha-menu-button><b>IR Manager</b><button class="end">Vernieuwen</button></header>
+    </style><header><ha-menu-button></ha-menu-button><b>IR Manager</b><small>v0.1.0-beta.6</small><button class="end">Vernieuwen</button></header>
     <main><output role="status"></output><section><details><summary>Apparaat toevoegen</summary>
     <form><input required maxlength="60" placeholder="Bijv. TV woonkamer" aria-label="Apparaatnaam"><select required aria-label="BroadLink"></select><button class="primary">Toevoegen</button></form></details></section><nav></nav></main>`
     r.querySelector('ha-menu-button').hass=this.h
@@ -76,30 +76,7 @@ class IRManagerPanel extends HTMLElement {
     const call=(op,args={})=>this.run(op,{device_id:d.id,...args})
     button(s.querySelector('.row'),'Verwijderen','end delete',()=>confirm(d.name+' en alle bijbehorende knoppen en schakelaars verwijderen? De IR-codes blijven bij BroadLink opgeslagen.')&&call('remove'))
     for(const name of ['Aan/uit','Volume +','Volume −','Dempen','HDMI 1','HDMI 2','Menu','OK','Terug'])s.querySelector('datalist').append(new Option(name,name))
-    s.querySelector('form').onsubmit=e=>{e.preventDefault();call('learn',{name:s.querySelector('input').value})}
-    const box=document.createElement('article')
-    s.append(box)
-    box.innerHTML=`<strong>Schakelaars</strong><p>De stand volgt de laatst verzonden opdracht. De afstandsbediening zelf geeft geen status door.</p>`
-    for(const [key,pair] of Object.entries(d.switches||{})){
-      const row=document.createElement('div')
-      row.className='row'
-      row.textContent=pair.name+' · Aan: '+d.keys[pair.on].name+' · Uit: '+d.keys[pair.off].name
-      button(row,'Schakelaar verwijderen','delete',()=>confirm('Alleen deze schakelaar verwijderen? De knoppen blijven bewaard.')&&call('unpair',{key}))
-      box.append(row)
-    }
-    const keys=Object.entries(d.keys)
-    if(keys.length>=2){
-      const f=document.createElement('form')
-      f.innerHTML=`<input required maxlength="60" aria-label="Schakelaarnaam" placeholder="Naam schakelaar"><select required aria-label="Aan"><option value="">Aan kiezen…</option></select><select required aria-label="Uit"><option value="">Uit kiezen…</option></select><button class="primary">Schakelaar maken</button>`
-      const [name,on,off]=f.elements
-      name.value=d.name
-      for(const [id,k] of keys){
-        on.add(new Option('Aan · '+k.name,id))
-        off.add(new Option('Uit · '+k.name,id))
-      }
-      f.onsubmit=e=>{e.preventDefault();call('pair',{name:name.value,on:on.value,off:off.value})}
-      box.append(f)
-    }else box.append('Leer eerst twee knoppen in op dit apparaat.')
+    s.querySelector('form').onsubmit=e=>{e.preventDefault();call('learn',{name:e.currentTarget.querySelector('input').value})}
     for(const [key,item] of Object.entries(d.keys)){
       const a=document.createElement('article')
       s.querySelector('.grid').append(a)
@@ -107,6 +84,45 @@ class IRManagerPanel extends HTMLElement {
       button(a,'Opnieuw inleren','',()=>confirm('Code voor '+item.name+' vervangen?')&&call('again',{key}))
       button(a,'Verwijderen','delete',()=>confirm('Knop '+item.name+' verwijderen? De code blijft bij BroadLink opgeslagen.')&&call('forget',{key}))
     }
+    try {
+      this.drawSwitches(s,d,button,call)
+    } catch(error) {
+      console.error('IR Manager',error)
+      status.textContent='Schakelaars konden niet worden geladen. De losse knoppen blijven beschikbaar.'
+    }
+  }
+  drawSwitches(s,d,button,call){
+    const box=document.createElement('article')
+    s.querySelector('.grid').after(box)
+    box.innerHTML=`<strong>Schakelaars</strong><p>De stand volgt de laatst verzonden opdracht. De afstandsbediening zelf geeft geen status door.</p>`
+    for(const [key,pair] of Object.entries(d.switches||{})){
+      const row=document.createElement('div')
+      row.className='row'
+      row.textContent=pair.name+' · Aan: '+(d.keys[pair.on]?.name || 'ontbreekt')+' · Uit: '+(d.keys[pair.off]?.name || 'ontbreekt')
+      button(row,'Schakelaar verwijderen','delete',()=>confirm('Alleen deze schakelaar verwijderen? De knoppen blijven bewaard.')&&call('unpair',{key}))
+      box.append(row)
+    }
+    const keys=Object.entries(d.keys)
+    if(keys.length>=2){
+      const f=document.createElement('form')
+      f.innerHTML=`<input required maxlength="60" aria-label="Schakelaarnaam" placeholder="Naam schakelaar"><select required aria-label="Aan"><option value="">Aan kiezen…</option></select><select required aria-label="Uit"><option value="">Uit kiezen…</option></select><button class="primary">Schakelaar maken</button>`
+      const name=f.querySelector('input')
+      const on=f.querySelector('select[aria-label="Aan"]')
+      const off=f.querySelector('select[aria-label="Uit"]')
+      name.value=d.name
+      for(const [id,k] of keys){
+        on.add(new Option('Aan · '+k.name,id))
+        off.add(new Option('Uit · '+k.name,id))
+      }
+      for(const [id,k] of keys){
+        const label=k.name.trim().toLowerCase()
+        if(label==='aan')on.value=id
+        if(label==='uit')off.value=id
+      }
+      f.onsubmit=e=>{e.preventDefault();call('pair',{name:name.value,on:on.value,off:off.value})}
+      box.append(f)
+    }else box.append('Leer eerst twee knoppen in op dit apparaat.')
+
   }
 }
-if(!customElements.get('ir-manager-panel'))customElements.define('ir-manager-panel',IRManagerPanel)
+if(!customElements.get('ir-manager-panel-0-1-0-beta-6'))customElements.define('ir-manager-panel-0-1-0-beta-6',IRManagerPanel)
