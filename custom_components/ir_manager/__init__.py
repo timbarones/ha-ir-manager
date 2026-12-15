@@ -1,0 +1,115 @@
+import asyncio
+from copy import deepcopy
+from pathlib import Path
+from uuid import uuid4
+
+import voluptuous as vol
+from homeassistant.components import frontend, panel_custom, websocket_api as ws
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.const import Platform
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+DOMAIN = "ir_manager"
+PATH = "ir-manager"
+URL = "/ir_manager_static/panel.js"
+PLATFORMS = [Platform.BUTTON]
+
+async def async_setup(hass, config):
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(URL, str(Path(__file__).with_name("panel.js")), False)
+    ])
+    ws.async_register_command(hass, manage)
+    return True
+
+async def async_setup_entry(hass, entry):
+    hass.data[DOMAIN] = (entry, asyncio.Lock())
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await panel_custom.async_register_panel(
+        hass, webcomponent_name="ir-manager-panel", frontend_url_path=PATH,
+        sidebar_title="IR Manager", sidebar_icon="mdi:remote",
+        module_url=URL, require_admin=True)
+    return True
+
+async def async_unload_entry(hass, entry):
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    frontend.async_remove_panel(hass, PATH)
+    hass.data.pop(DOMAIN, None)
+    return True
+
+def remotes(hass):
+    return [e.entity_id for e in er.async_get(hass).entities.values()
+            if e.platform == "broadlink" and e.domain == "remote" and not e.disabled_by]
+
+async def transmit(hass, device, key, learn=False, context=None):
+    target = device["remote"]
+    if target not in remotes(hass) or not hass.states.get(target) or hass.states.get(target).state in ("unknown","unavailable"):
+        raise HomeAssistantError("BroadLink niet beschikbaar. Controleer de integratie en verbinding.")
+    data = {"entity_id":target, "device":"ir_manager_"+device["id"], "command":key}
+    if learn:
+        data.update(command_type="ir", timeout=30)
+    await hass.services.async_call("remote", "learn_command" if learn else "send_command",
+                                   data, blocking=True, context=context)
+
+def label(msg, items):
+    value = msg.get("name","").strip()
+    if not 1 <= len(value) <= 60:
+        raise ValueError("Vul een naam van maximaal 60 tekens in.")
+    if any(item["name"].casefold()==value.casefold() for item in items.values()):
+        raise ValueError("Deze naam bestaat al.")
+    return value
+
+async def change(hass, entry, msg, context):
+    devices = deepcopy(entry.data["devices"])
+    op = msg["op"]
+    if op == "add":
+        if msg.get("remote") not in remotes(hass):
+            raise ValueError("Selecteer een BroadLink.")
+        uid = uuid4().hex
+        devices[uid] = dict(id=uid, name=label(msg,devices), remote=msg["remote"], keys={})
+    else:
+        device = devices[msg["device_id"]]
+        keys = device["keys"]
+        if op == "learn":
+            name = label(msg,keys)
+            key = uuid4().hex
+            await transmit(hass,device,key,True,context)
+            keys[key] = {"name":name}
+        elif op == "remove":
+            del devices[msg["device_id"]]
+        else:
+            key = msg["key"]
+            if key not in keys:
+                raise ValueError("Knop bestaat niet meer.")
+            if op == "forget":
+                del keys[key]
+            else:
+                await transmit(hass,device,key,op=="again",context)
+                return
+    hass.config_entries.async_update_entry(entry, data={"devices":devices})
+    async_dispatcher_send(hass,DOMAIN+"_sync")
+
+@ws.websocket_command({
+    vol.Required("type"): "ir_manager/manage",
+    vol.Required("op"):vol.In(["list","add","learn","again","send","forget","remove"]),
+    vol.Optional("device_id"):str, vol.Optional("key"):str,
+    vol.Optional("name"):str, vol.Optional("remote"):str})
+@ws.async_response
+async def manage(hass, connection, msg):
+    if not connection.user.is_admin:
+        connection.send_error(msg["id"],"unauthorized","Beheerdersrechten vereist.")
+        return
+    try:
+        entry, lock = hass.data[DOMAIN]
+        if msg["op"] != "list":
+            if lock.locked():
+                raise ValueError("Er loopt al een opdracht.")
+            async with lock:
+                await change(hass,entry,msg,connection.context(msg))
+        connection.send_result(msg["id"],dict(devices=entry.data["devices"],remotes=remotes(hass)))
+    except KeyError:
+        connection.send_error(msg["id"],"missing","Ververs de pagina en controleer de integratie.")
+    except Exception as exc:
+        connection.send_error(msg["id"],"failed",str(exc) or "Geen reactie binnen de tijd.")

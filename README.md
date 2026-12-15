@@ -1,2 +1,21 @@
-# ha-ir-manager
-Nederlandstalige Home Assistant-integratie voor het inleren en bedienen van IR-apparaten via BroadLink.
+# IR Manager 0.1.0-beta.2
+
+Voor een recente Home Assistant met de officiële Broadlink-integratie en een beschikbare remote-entiteit. Handmatige installatie. Maak vooraf een back-up.
+
+1. Pak de zip uit. Kopieer alleen de map ir_manager naar /config/custom_components/ zodat /config/custom_components/ir_manager/manifest.json bestaat. Laat andere integraties staan.
+2. Herstart Home Assistant volledig. Ga naar Instellingen → Apparaten & diensten → Integratie toevoegen → IR Manager. Bevestig en ververs de browser.
+3. Open als beheerder IR Manager. Voeg een apparaat toe en kies de BroadLink. Voer een knopnaam in en kies Inleren. Richt de originele IR-afstandsbediening op de RM4 Mini en druk bij het knipperen één keer. Controleer ook HA-meldingen.
+4. Test met een herkenbare knop zoals Volume −. Controleer de reactie op het apparaat zelf. Een afgeronde actie garandeert geen ontvangst. Gebruik Opnieuw inleren als de code niet werkt.
+5. Zoek in de integratie naar de nieuwe button-entiteit. Gebruik die in dashboards en automatiseringen via button.press.
+
+De manager bewaart namen en verwijzingen in de configuratie van Home Assistant. Broadlink bewaart de codes. Verwijderen ruimt de knoppen op maar bewaart de codes. Bestaande codes worden niet geïmporteerd. Wijzig de entiteits-ID van de BroadLink niet na koppeling. Gebruik één opdracht tegelijk. Stop de inleeractie door de wachttijd te laten verlopen. Bij een fout controleer je de BroadLink-status en Instellingen → Systeem → Logboeken (ir_manager en broadlink). Vernieuwen haalt de actuele lijst op.
+
+Verwijder eerst de integratie in Apparaten & diensten als je de software wilt verwijderen. Verwijder daarna alleen de map ir_manager en herstart Home Assistant.
+
+## HACS
+
+Voeg https://github.com/timbarones/ha-ir-manager bij de aangepaste repositories toe als integratie. Download IR Manager en ga verder vanaf stap 2.
+
+## Eerdere testversie
+
+Deze versie gebruikt een eigen integratiedomein. De eerste testversie blijft apart bestaan. Maak een back-up en leer de knoppen in de nieuwe integratie opnieuw in voordat je de oude verwijdert. Controleer daarna ook de entiteiten in je automatiseringen.
