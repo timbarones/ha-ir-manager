@@ -1,6 +1,6 @@
 <img src="custom_components/ir_manager/brand/icon.png" width="72" alt="IR Manager">
 
-# IR Manager 0.1.0-beta.4
+# IR Manager 0.1.0-beta.5
 
 Voor een recente Home Assistant met de officiële Broadlink-integratie en een beschikbare remote-entiteit. Handmatige installatie. Maak vooraf een back-up.
 
@@ -27,3 +27,9 @@ Deze versie gebruikt een eigen integratiedomein. De eerste testversie blijft apa
 Vanaf 0.1.0-beta.3 krijgt ieder apparaat uit IR Manager een eigen vermelding onder **Instellingen → Apparaten & diensten → IR Manager → Apparaten**. Alle ingeleerde functies staan als afzonderlijke knoppen op de apparaatpagina. Je kunt het apparaat aan een ruimte toewijzen.
 
 Werk bij vanaf beta.2 of beta.3 via HACS en herstart Home Assistant. Laat de bestaande integratie staan. De unieke ID’s en opgeslagen IR-codes blijven gelijk. Verwijder je alleen de laatste knop, dan blijft het apparaat beschikbaar om nieuwe functies toe te voegen.
+
+## Eén schakelaar voor twee IR-knoppen
+
+Open het apparaat in IR Manager. Kies onder **Schakelaars** de knop voor Aan en die voor Uit en klik op **Schakelaar maken**. De twee knoppen moeten bij hetzelfde apparaat staan. Kies de nieuwe switch-entiteit op je tegel en stel tikken in op Toggle. Geef de schakelaar dezelfde naam als het apparaat voor een korte weergavenaam.
+
+De stand is aanvankelijk onbekend. Druk een keer op de losse Aan- of Uit-knop om te synchroniseren. De schakelaar onthoudt de laatste opdracht via IR Manager, ook bij gebruik van de bijbehorende button-entiteiten. Gebruik van de fysieke afstandsbediening wordt niet gedetecteerd. Verwijder de schakelaar om een andere combinatie te maken. De codes blijven bewaard.

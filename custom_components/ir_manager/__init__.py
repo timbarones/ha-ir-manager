@@ -14,7 +14,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 DOMAIN = "ir_manager"
 PATH = "ir-manager"
 URL = "/ir_manager_static/panel.js"
-PLATFORMS = [Platform.BUTTON]
+PLATFORMS = [Platform.BUTTON, Platform.SWITCH]
 
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths([
@@ -52,6 +52,8 @@ async def transmit(hass, device, key, learn=False, context=None):
         data.update(command_type="ir", timeout=30)
     await hass.services.async_call("remote", "learn_command" if learn else "send_command",
                                    data, blocking=True, context=context)
+    if not learn:
+        async_dispatcher_send(hass, DOMAIN+"_sent", key)
 
 def label(msg, items):
     value = msg.get("name","").strip()
@@ -77,6 +79,14 @@ async def change(hass, entry, msg, context):
             key = uuid4().hex
             await transmit(hass,device,key,True,context)
             keys[key] = {"name":name}
+        elif op == "pair":
+            on, off = msg.get("on"), msg.get("off")
+            if on == off or on not in keys or off not in keys:
+                raise ValueError("Kies twee verschillende knoppen van dit apparaat.")
+            pairs = device.setdefault("switches", {})
+            pairs[uuid4().hex] = dict(name=label(msg, pairs), on=on, off=off)
+        elif op == "unpair":
+            del device["switches"][msg["key"]]
         elif op == "remove":
             del devices[msg["device_id"]]
         else:
@@ -84,6 +94,9 @@ async def change(hass, entry, msg, context):
             if key not in keys:
                 raise ValueError("Knop bestaat niet meer.")
             if op == "forget":
+                for pair in device.get("switches", {}).values():
+                    if key in (pair["on"], pair["off"]):
+                        raise ValueError(f"Verwijder eerst de schakelaar {pair['name']}.")
                 del keys[key]
             else:
                 await transmit(hass,device,key,op=="again",context)
@@ -93,8 +106,9 @@ async def change(hass, entry, msg, context):
 
 @ws.websocket_command({
     vol.Required("type"): "ir_manager/manage",
-    vol.Required("op"):vol.In(["list","add","learn","again","send","forget","remove"]),
+    vol.Required("op"):vol.In(["list","add","learn","again","send","forget","remove","pair","unpair"]),
     vol.Optional("device_id"):str, vol.Optional("key"):str,
+    vol.Optional("on"):str, vol.Optional("off"):str,
     vol.Optional("name"):str, vol.Optional("remote"):str})
 @ws.async_response
 async def manage(hass, connection, msg):

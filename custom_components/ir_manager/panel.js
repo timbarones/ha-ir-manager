@@ -74,9 +74,32 @@ class IRManagerPanel extends HTMLElement {
     s.querySelector('h2').textContent=d.name
     s.querySelector('small').textContent=d.remote+' · '+(this.h.states[d.remote]?.state||'niet gevonden')
     const call=(op,args={})=>this.run(op,{device_id:d.id,...args})
-    button(s.querySelector('.row'),'Verwijderen','end delete',()=>confirm(d.name+' en alle bijbehorende knop-entiteiten verwijderen? De IR-codes blijven bij BroadLink opgeslagen.')&&call('remove'))
+    button(s.querySelector('.row'),'Verwijderen','end delete',()=>confirm(d.name+' en alle bijbehorende knoppen en schakelaars verwijderen? De IR-codes blijven bij BroadLink opgeslagen.')&&call('remove'))
     for(const name of ['Aan/uit','Volume +','Volume −','Dempen','HDMI 1','HDMI 2','Menu','OK','Terug'])s.querySelector('datalist').append(new Option(name,name))
     s.querySelector('form').onsubmit=e=>{e.preventDefault();call('learn',{name:s.querySelector('input').value})}
+    const box=document.createElement('article')
+    s.append(box)
+    box.innerHTML=`<strong>Schakelaars</strong><p>De stand volgt de laatst verzonden opdracht. De afstandsbediening zelf geeft geen status door.</p>`
+    for(const [key,pair] of Object.entries(d.switches||{})){
+      const row=document.createElement('div')
+      row.className='row'
+      row.textContent=pair.name+' · Aan: '+d.keys[pair.on].name+' · Uit: '+d.keys[pair.off].name
+      button(row,'Schakelaar verwijderen','delete',()=>confirm('Alleen deze schakelaar verwijderen? De knoppen blijven bewaard.')&&call('unpair',{key}))
+      box.append(row)
+    }
+    const keys=Object.entries(d.keys)
+    if(keys.length>=2){
+      const f=document.createElement('form')
+      f.innerHTML=`<input required maxlength="60" aria-label="Schakelaarnaam" placeholder="Naam schakelaar"><select required aria-label="Aan"><option value="">Aan kiezen…</option></select><select required aria-label="Uit"><option value="">Uit kiezen…</option></select><button class="primary">Schakelaar maken</button>`
+      const [name,on,off]=f.elements
+      name.value=d.name
+      for(const [id,k] of keys){
+        on.add(new Option('Aan · '+k.name,id))
+        off.add(new Option('Uit · '+k.name,id))
+      }
+      f.onsubmit=e=>{e.preventDefault();call('pair',{name:name.value,on:on.value,off:off.value})}
+      box.append(f)
+    }else box.append('Leer eerst twee knoppen in op dit apparaat.')
     for(const [key,item] of Object.entries(d.keys)){
       const a=document.createElement('article')
       s.querySelector('.grid').append(a)
