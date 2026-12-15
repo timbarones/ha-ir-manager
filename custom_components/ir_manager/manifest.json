@@ -1,7 +1,7 @@
 {
   "domain": "ir_manager",
   "name": "IR Manager",
-  "version": "0.1.0-beta.6",
+  "version": "1.0.0",
   "config_flow": true,
   "dependencies": [
     "frontend",

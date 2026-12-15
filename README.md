@@ -1,6 +1,8 @@
 <img src="custom_components/ir_manager/brand/icon.png" width="72" alt="IR Manager">
 
-# IR Manager 0.1.0-beta.6
+# IR Manager 1.0.0
+
+Stabiele versie voor Home Assistant. Beheer je BroadLink IR-apparaten, leer knoppen in en combineer twee commando’s tot één schakelaar.
 
 Voor een recente Home Assistant met de officiële Broadlink-integratie en een beschikbare remote-entiteit. Handmatige installatie. Maak vooraf een back-up.
 
@@ -26,7 +28,7 @@ Deze versie gebruikt een eigen integratiedomein. De eerste testversie blijft apa
 
 Vanaf 0.1.0-beta.3 krijgt ieder apparaat uit IR Manager een eigen vermelding onder **Instellingen → Apparaten & diensten → IR Manager → Apparaten**. Alle ingeleerde functies staan als afzonderlijke knoppen op de apparaatpagina. Je kunt het apparaat aan een ruimte toewijzen.
 
-Werk bij vanaf beta.2 of beta.3 via HACS en herstart Home Assistant. Laat de bestaande integratie staan. De unieke ID’s en opgeslagen IR-codes blijven gelijk. Verwijder je alleen de laatste knop, dan blijft het apparaat beschikbaar om nieuwe functies toe te voegen.
+Werk bij vanaf 0.1.0-beta.6 via HACS en herstart Home Assistant. Laat de bestaande integratie staan. De unieke ID’s en opgeslagen IR-codes blijven gelijk. Verwijder je alleen de laatste knop, dan blijft het apparaat beschikbaar om nieuwe functies toe te voegen.
 
 ## Eén schakelaar voor twee IR-knoppen
 
@@ -36,4 +38,4 @@ De stand is aanvankelijk onbekend. Druk een keer op de losse Aan- of Uit-knop om
 
 ## Controle na een update
 
-Vanaf 0.1.0-beta.6 staat de versie naast IR Manager bovenaan. Elke versie gebruikt een eigen module-URL en componentnaam. Zie je geen versie, download dan de nieuwste main via HACS, herstart Home Assistant volledig en open het dashboard in een nieuw privévenster. De knop Vernieuwen haalt alleen de apparaatgegevens op.
+Vanaf 0.1.0-beta.6 staat de versie naast IR Manager bovenaan. Elke versie gebruikt een eigen module-URL en componentnaam. Zie je geen versie, download dan de nieuwste stabiele versie via HACS, herstart Home Assistant volledig en open het dashboard in een nieuw privévenster. De knop Vernieuwen haalt alleen de apparaatgegevens op.

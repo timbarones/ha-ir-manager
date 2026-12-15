@@ -44,7 +44,7 @@ class IRManagerPanel extends HTMLElement {
     article{margin:0;padding:10px}article button:first-child{width:100%;min-height:60px;font-size:17px}
     article button+button{font-size:13px;border:0;padding:10px 6px}
     summary{cursor:pointer;font-weight:600}form{margin-top:12px}
-    </style><header><ha-menu-button></ha-menu-button><b>IR Manager</b><small>v0.1.0-beta.6</small><button class="end">Vernieuwen</button></header>
+    </style><header><ha-menu-button></ha-menu-button><b>IR Manager</b><small>v1.0.0</small><button class="end">Vernieuwen</button></header>
     <main><output role="status"></output><section><details><summary>Apparaat toevoegen</summary>
     <form><input required maxlength="60" placeholder="Bijv. TV woonkamer" aria-label="Apparaatnaam"><select required aria-label="BroadLink"></select><button class="primary">Toevoegen</button></form></details></section><nav></nav></main>`
     r.querySelector('ha-menu-button').hass=this.h
@@ -125,4 +125,4 @@ class IRManagerPanel extends HTMLElement {
 
   }
 }
-if(!customElements.get('ir-manager-panel-0-1-0-beta-6'))customElements.define('ir-manager-panel-0-1-0-beta-6',IRManagerPanel)
+if(!customElements.get('ir-manager-panel-1-0-0'))customElements.define('ir-manager-panel-1-0-0',IRManagerPanel)
