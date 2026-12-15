@@ -1,4 +1,4 @@
-# IR Manager 0.1.0-beta.2
+# IR Manager 0.1.0-beta.3
 
 Voor een recente Home Assistant met de officiële Broadlink-integratie en een beschikbare remote-entiteit. Handmatige installatie. Maak vooraf een back-up.
 
@@ -19,3 +19,9 @@ Voeg https://github.com/timbarones/ha-ir-manager bij de aangepaste repositories 
 ## Eerdere testversie
 
 Deze versie gebruikt een eigen integratiedomein. De eerste testversie blijft apart bestaan. Maak een back-up en leer de knoppen in de nieuwe integratie opnieuw in voordat je de oude verwijdert. Controleer daarna ook de entiteiten in je automatiseringen.
+
+## Apparaten in Home Assistant
+
+Vanaf 0.1.0-beta.3 krijgt ieder apparaat uit IR Manager een eigen vermelding onder **Instellingen → Apparaten & diensten → IR Manager → Apparaten**. Alle ingeleerde functies staan als afzonderlijke knoppen op de apparaatpagina. Je kunt het apparaat aan een ruimte toewijzen.
+
+Werk bij vanaf beta.2 via HACS en herstart Home Assistant. Laat de bestaande integratie staan. De unieke ID’s en opgeslagen IR-codes blijven gelijk. Verwijder je alleen de laatste knop, dan blijft het apparaat beschikbaar om nieuwe functies toe te voegen.
