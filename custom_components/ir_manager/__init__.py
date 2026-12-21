@@ -13,7 +13,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 DOMAIN = "ir_manager"
 PATH = "ir-manager"
-VERSION = "1.0.0"
+VERSION = "1.1.0-beta.1"
 URL = "/ir_manager_static/panel.js"
 PANEL_TAG = "ir-manager-panel-" + VERSION.replace(".", "-")
 PLATFORMS = [Platform.BUTTON, Platform.SWITCH]
@@ -55,6 +55,7 @@ async def transmit(hass, device, key, learn=False, context=None):
     await hass.services.async_call("remote", "learn_command" if learn else "send_command",
                                    data, blocking=True, context=context)
     if not learn:
+        hass.data.setdefault(DOMAIN + "_last", {})[device["id"]] = key
         async_dispatcher_send(hass, DOMAIN+"_sent", key)
 
 def label(msg, items):
@@ -124,7 +125,7 @@ async def manage(hass, connection, msg):
                 raise ValueError("Er loopt al een opdracht.")
             async with lock:
                 await change(hass,entry,msg,connection.context(msg))
-        connection.send_result(msg["id"],dict(devices=entry.data["devices"],remotes=remotes(hass)))
+        connection.send_result(msg["id"],dict(devices=entry.data["devices"],remotes=remotes(hass), last=dict(hass.data.get(DOMAIN + "_last", {}))))
     except KeyError:
         connection.send_error(msg["id"],"missing","Ververs de pagina en controleer de integratie.")
     except Exception as exc:
