@@ -1,4 +1,4 @@
-const VERSION = '1.1.0-beta.1'
+const VERSION = '1.1.0'
 const tag = 'ir-manager-panel-' + VERSION.replaceAll('.', '-')
 
 function el(parent, type, cls='', text='') {
