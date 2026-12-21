@@ -56,7 +56,7 @@ const NL = {
   "Refresh the page and check the integration.": "Ververs de pagina en controleer de integratie.",
   "Request timed out.": "Geen reactie binnen de tijd."
 }
-const VERSION = '1.1.0'
+const VERSION = '1.2.0'
 const tag = 'ir-manager-panel-' + VERSION.replaceAll('.', '-')
 
 function el(parent, type, cls='', text='') {

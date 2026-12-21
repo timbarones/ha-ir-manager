@@ -1,7 +1,7 @@
-const { chromium } = require('playwright')
+const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 ;(async () => {
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({channel:'chrome'})
   try {
     for (const language of ['en','nl']) {
       const nl = language === 'nl'

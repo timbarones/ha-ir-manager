@@ -15,7 +15,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 DOMAIN = "ir_manager"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PATH = "ir-manager"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 URL = "/ir_manager_static/panel.js"
 PANEL_TAG = "ir-manager-panel-" + VERSION.replace(".", "-")
 PLATFORMS = [Platform.BUTTON, Platform.SWITCH]
