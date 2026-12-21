@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: npm install --no-save playwright-core@1.56.1
+      - run: npm install --no-save playwright-core@1.56.1 @mdi/js@7.4.47
       - run: mkdir -p docs && node tests/panel.cjs
       - uses: actions/upload-artifact@v4
         with:

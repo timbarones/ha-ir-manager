@@ -1,17 +1,33 @@
 const { chromium } = require('playwright-core')
+const mdi = require('@mdi/js')
+const paths = {
+  'mdi:power':mdi.mdiPower, 'mdi:plus':mdi.mdiPlus, 'mdi:check':mdi.mdiCheck,
+  'mdi:pencil-outline':mdi.mdiPencilOutline, 'mdi:dots-horizontal':mdi.mdiDotsHorizontal,
+  'mdi:refresh':mdi.mdiRefresh, 'mdi:toggle-switch-outline':mdi.mdiToggleSwitchOutline,
+  'mdi:television':mdi.mdiTelevision, 'mdi:remote':mdi.mdiRemote, 'mdi:close':mdi.mdiClose
+}
 const assert = require('node:assert/strict')
 ;(async () => {
   const browser = await chromium.launch({channel:'chrome'})
   try {
     for (const language of ['en','nl']) {
       const nl = language === 'nl'
-      const page = await browser.newPage({viewport:{width:390,height:540},deviceScaleFactor:2})
+      const page = await browser.newPage({viewport:{width:390,height:690},deviceScaleFactor:2})
       page.setDefaultTimeout(4500)
       await page.setContent(`<style>body{margin:0;--primary-background-color:#111;--card-background-color:#1d1d1d;--primary-text-color:#eee;--secondary-text-color:#aaa;--divider-color:#383838;color-scheme:dark} ha-menu-button{width:38px;text-align:center}</style>`)
       await page.addScriptTag({path:'custom_components/ir_manager/panel.js'})
-      await page.evaluate(nl => {
+      await page.evaluate(({nl,paths}) => {
         customElements.define('ha-icon',class extends HTMLElement {
-          set icon(n){this.textContent=({'mdi:power':'⏻','mdi:plus':'+','mdi:check':'✓','mdi:pencil-outline':'✎','mdi:dots-horizontal':'•••','mdi:refresh':'↻','mdi:toggle-switch-outline':'◉','mdi:television':'▣'})[n] || '•'}
+          set icon(n){
+            const ns='http://www.w3.org/2000/svg'
+            const svg=document.createElementNS(ns,'svg')
+            const path=document.createElementNS(ns,'path')
+            svg.setAttribute('viewBox','0 0 24 24')
+            svg.style.cssText='display:block;width:var(--mdc-icon-size);height:var(--mdc-icon-size);fill:currentColor'
+            path.setAttribute('d',paths[n])
+            svg.append(path)
+            this.replaceChildren(svg)
+          }
         })
         customElements.define('ha-menu-button',class extends HTMLElement {connectedCallback(){this.textContent='☰'}})
         const panel=document.createElement('ir-manager-panel-1-2-0')
@@ -26,7 +42,7 @@ const assert = require('node:assert/strict')
           if(m.op==='send')data.last[m.device_id]=m.key
           return data
         }}
-      },nl)
+      },{nl,paths})
       const click=name=>page.getByRole('button',{name,exact:true}).click()
       await click(nl?'Aan':'On')
       await page.getByText(nl?'Laatst verzonden: Aan':'Last sent: On').waitFor()
@@ -34,6 +50,7 @@ const assert = require('node:assert/strict')
       for(const mode of ['control','manage']){
         if(mode==='manage')await click(nl?'Beheer':'Manage')
         assert(await page.locator('main').evaluate(e=>e.scrollWidth<=e.clientWidth))
+        await page.mouse.move(1,1)
         await page.screenshot({path:'docs/'+mode+'-'+language+'.png'})
       }
       await click(nl?'Nieuw':'New')
