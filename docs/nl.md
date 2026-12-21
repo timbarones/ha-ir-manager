@@ -7,6 +7,13 @@
 3. Herstart Home Assistant. Kies **Instellingen → Apparaten & diensten → Integratie toevoegen → IR Manager**.
 4. Ververs de pagina en open als beheerder **IR Manager** in de zijbalk. Het paneel volgt de taal van je profiel. Voor andere talen dan Nederlands verschijnt de Engelse interface.
 
+<p>
+  <img src="control-nl.png" width="320" alt="Apparaat bedienen">
+  <img src="manage-nl.png" width="320" alt="Knoppen en schakelaars beheren">
+</p>
+
+Mobiele voorbeelden uit de browsertest met fictieve apparaten.
+
 ## Bediening
 
 Voeg met **+** een apparaat toe en kies een BroadLink. Kies **Beheer → Inleren**, geef de knop een naam en druk op **Inleren**. Wacht bij de RM4 Mini tot de led continu wit brandt. Richt de originele afstandsbediening op de zender en druk binnen 30 seconden één keer. Kies **Gereed** en test de knop. Via **Beheer → ⋯** kun je opnieuw inleren of verwijderen.

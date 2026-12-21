@@ -9,6 +9,13 @@ Turn a physical infrared remote into Home Assistant controls. Learn a button onc
 
 The admin panel follows your Home Assistant language. It supports Dutch and English, with English as the fallback. Device and button names stay exactly as you entered them.
 
+<p>
+  <img src="docs/control-en.png" width="320" alt="Device controls">
+  <img src="docs/manage-en.png" width="320" alt="Manage buttons and switches">
+</p>
+
+Mobile browser previews with sample data. The panel runs inside Home Assistant.
+
 ## Install
 
 1. Set up the official [Broadlink integration](https://www.home-assistant.io/integrations/broadlink/). Check that your IR transmitter has an enabled, available `remote` entity. IR Manager has been used with an RM4 Mini.
