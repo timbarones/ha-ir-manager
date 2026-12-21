@@ -63,7 +63,7 @@ class IRSwitch(SwitchEntity, RestoreEntity):
     async def _send(self, action):
         entry, lock = self.hass.data[DOMAIN]
         if lock.locked():
-            raise HomeAssistantError("IR Manager is bezig.")
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="busy")
         async with lock:
             await transmit(self.hass, self._device, self._pair[action], context=self._context)
 

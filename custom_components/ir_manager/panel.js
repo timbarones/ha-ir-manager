@@ -1,3 +1,61 @@
+const NL = {
+  " · Inactive": " · Niet actief",
+  "Wait for a solid white LED. Press the remote button once within 30 seconds.": "Wacht tot de led continu wit brandt. Druk binnen 30 seconden één keer op de knop.",
+  "Button learned. Choose Done to test it.": "Ingeleerd. Test de knop via Gereed.",
+  "Switch created.": "Schakelaar gemaakt.",
+  "Done": "Gereed",
+  "Manage": "Beheer",
+  "Add device": "Apparaat toevoegen",
+  "Use + to add your first device.": "Voeg je eerste apparaat toe met +.",
+  "Refresh": "Vernieuwen",
+  "Learn first button": "Eerste knop inleren",
+  "Last sent: ": "Laatst verzonden: ",
+  "Options for ": "Opties voor ",
+  "Remove device": "Apparaat verwijderen",
+  "Buttons": "Knoppen",
+  "Learn": "Inleren",
+  "Relearn": "Opnieuw inleren",
+  "Remove button": "Knop verwijderen",
+  "No buttons learned yet.": "Nog geen knoppen ingeleerd.",
+  "Switches": "Schakelaars",
+  "New": "Nieuw",
+  "Missing": "Ontbreekt",
+  "Remove switch": "Schakelaar verwijderen",
+  "Remove the switch and keep the buttons?": "Schakelaar verwijderen en knoppen bewaren?",
+  "Combine two buttons into a switch.": "Combineer twee knoppen tot één schakelaar.",
+  "Close": "Sluiten",
+  "No BroadLink found. Check the integration and remote entity.": "Geen BroadLink gevonden. Controleer de integratie en de remote-entiteit.",
+  "Device name": "Apparaatnaam",
+  "Add": "Toevoegen",
+  "Learn button": "Knop inleren",
+  "Button name": "Knopnaam",
+  "Select…": "Kies…",
+  "e.g. On": "Bijv. Aan",
+  "On": "Aan",
+  "Off": "Uit",
+  "Power": "Aan/uit",
+  "Mute": "Dempen",
+  "Back": "Terug",
+  "Have your remote ready. Wait for a solid white LED before pressing the button.": "Houd je afstandsbediening klaar. Druk pas als de led continu wit brandt.",
+  "Create switch": "Schakelaar maken",
+  "Learn two different buttons first.": "Leer eerst twee verschillende knoppen in.",
+  "Name": "Naam",
+  "The switch reflects the last command sent. Physical remote presses are not detected.": "De stand volgt de laatst verzonden opdracht. De fysieke afstandsbediening geeft geen status door.",
+  "Remove {name} and all its buttons and switches?": "{name} met alle knoppen en schakelaars verwijderen?",
+  "Replace the code for {name}?": "Code voor {name} vervangen?",
+  "Remove button {name}?": "Knop {name} verwijderen?",
+  "BroadLink unavailable. Check your connection and integration.": "BroadLink niet beschikbaar. Controleer de integratie en verbinding.",
+  "Enter a name of up to 60 characters.": "Vul een naam van maximaal 60 tekens in.",
+  "This name is already in use.": "Deze naam bestaat al.",
+  "Select a BroadLink remote.": "Selecteer een BroadLink.",
+  "Select two different buttons on this device.": "Kies twee verschillende knoppen van dit apparaat.",
+  "Button no longer exists.": "Knop bestaat niet meer.",
+  "Remove the linked switch first.": "Verwijder eerst de gekoppelde schakelaar.",
+  "Administrator access required.": "Beheerdersrechten vereist.",
+  "Another command is in progress.": "Er loopt al een opdracht.",
+  "Refresh the page and check the integration.": "Ververs de pagina en controleer de integratie.",
+  "Request timed out.": "Geen reactie binnen de tijd."
+}
 const VERSION = '1.1.0'
 const tag = 'ir-manager-panel-' + VERSION.replaceAll('.', '-')
 
@@ -82,9 +140,16 @@ class IRManagerPanel extends HTMLElement {
     this.attachShadow({mode:'open'})
     this.data={devices:{},remotes:[]}
   }
+  t(key,name=''){
+    const text=this.dutch ? (NL[key] ?? key) : key
+    return text.replace('{name}',()=>name)
+  }
   set hass(h){
+    const wasDutch=this.dutch
+    this.dutch=/^nl(?:-|$)/i.test(h.language || h.locale?.language || 'en')
     this.h=h
     if(!this.started){this.started=true;this.run('list')}
+    else if(wasDutch!==this.dutch && !this.dialog?.open && !this.busy)this.draw()
     else this.updateRemote()
   }
   updateRemote(){
@@ -93,7 +158,7 @@ class IRManagerPanel extends HTMLElement {
     const state=this.h.states[d.remote]
     const online=!!state && !['unknown','unavailable','off'].includes(state.state)
     const name=state?.attributes?.friendly_name || d.remote
-    const text='BroadLink · '+name.replace(/^broadlink[ ·-]*/i,'').replace(/ universal remote$/i,'')+(online?'':' · Niet actief')
+    const text='BroadLink · '+name.replace(/^broadlink[ ·-]*/i,'').replace(/ universal remote$/i,'')+(online?'':this.t(' · Inactive'))
     if(this.sub.textContent!==text)this.sub.textContent=text
     if(this.sub.dataset.online!==String(online))this.sub.dataset.online=String(online)
     if(this.sub.title!==d.remote)this.sub.title=d.remote
@@ -103,7 +168,7 @@ class IRManagerPanel extends HTMLElement {
     this.busy=true
     const learn=['learn','again'].includes(op)
     const out=this.dialog?.open?this.feedback:this.status
-    if(out)out.textContent=learn?'Wacht tot de led continu wit brandt. Druk binnen 30 seconden één keer op de knop.':''
+    if(out)out.textContent=learn?this.t('Wait for a solid white LED. Press the remote button once within 30 seconds.'):''
     const fields=this.shadowRoot.querySelectorAll('button,input,select')
     fields.forEach(x=>x.disabled=true)
     const previous=this.data.devices
@@ -114,9 +179,9 @@ class IRManagerPanel extends HTMLElement {
         this.edit=true
       }
       this.dialog?.close()
-      this.draw(learn?'Ingeleerd. Test de knop via Gereed.':op==='pair'?'Schakelaar gemaakt.':'')
+      this.draw(learn?this.t('Button learned. Choose Done to test it.'):op==='pair'?this.t('Switch created.'):'')
     }catch(error){
-      const msg=error.message||String(error)
+      const msg=this.t(error.message||String(error))
       if(out)out.textContent=msg
       else this.draw(msg)
     }finally{
@@ -131,7 +196,7 @@ class IRManagerPanel extends HTMLElement {
     const bar=el(root,'header')
     el(bar,'ha-menu-button').hass=this.h
     el(bar,'b','','IR Manager')
-    button(bar,this.edit?'Gereed':'Beheer',()=>{this.edit=!this.edit;this.draw()},this.edit?'accent':'',this.edit?'check':'pencil-outline')
+    button(bar,this.edit?this.t('Done'):this.t('Manage'),()=>{this.edit=!this.edit;this.draw()},this.edit?'accent':'',this.edit?'check':'pencil-outline')
     const main=el(root,'main')
     const nav=el(main,'nav')
     const tabs=el(nav,'div','tabs')
@@ -143,18 +208,18 @@ class IRManagerPanel extends HTMLElement {
       b.setAttribute('aria-pressed',String(device===d))
       if(device===d)tabs.scrollLeft=Math.max(0,b.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-b.offsetWidth)/2)
     }
-    button(nav,'Apparaat toevoegen',()=>this.add(),'square','plus',true)
+    button(nav,this.t('Add device'),()=>this.add(),'square','plus',true)
     this.status=el(main,'output','',message)
     this.dialog=el(root,'dialog')
     this.dialog.oncancel=e=>{if(this.busy)e.preventDefault()}
     if(!d){
-      el(main,'p','','Voeg je eerste apparaat toe met +.')
-      button(main,'Vernieuwen',()=>this.run('list'),'','refresh')
+      el(main,'p','',this.t('Use + to add your first device.'))
+      button(main,this.t('Refresh'),()=>this.run('list'),'','refresh')
       return
     }
     const card=el(main,'section',this.edit?'':'card')
     const head=el(card,'div','identity')
-    icon(head,/kaars/i.test(d.name)?'candle':/televisie|\btv\b/i.test(d.name)?'television':'remote')
+    icon(head,/kaars|candle/i.test(d.name)?'candle':/televisie|\btv\b/i.test(d.name)?'television':'remote')
     const info=el(head,'div')
     el(info,'h2','',d.name)
     this.sub=el(info,'div','sub')
@@ -164,41 +229,41 @@ class IRManagerPanel extends HTMLElement {
     if(!this.edit){
       const grid=el(card,'div','grid')
       const last=this.data.last?.[d.id]
-      const rank=k=>({aan:0,uit:1}[k.name.toLowerCase()]??2)
+      const rank=k=>({aan:0,on:0,uit:1,off:1}[k.name.toLowerCase()]??2)
       for(const [key,item] of keys.sort((a,b)=>rank(a[1])-rank(b[1]))){
         button(grid,item.name,()=>call('send',{key}),last===key?'sent':'',rank(item)<2?'power':'')
       }
-      if(!keys.length)button(card,'Eerste knop inleren',()=>this.learn(call),'accent','plus')
+      if(!keys.length)button(card,this.t('Learn first button'),()=>this.learn(call),'accent','plus')
       if(d.keys[last]){
         const row=el(card,'div','last')
         icon(row,'check')
-        el(row,'span','','Laatst verzonden: '+d.keys[last].name)
+        el(row,'span','',this.t('Last sent: ')+d.keys[last].name)
       }
       return
     }
-    const menu=(parent,name,actions)=>button(parent,'Opties voor '+name,()=>{
+    const menu=(parent,name,actions)=>button(parent,this.t('Options for ')+name,()=>{
       const body=this.open(name)
       for(const [label,op,prompt,key] of actions){
         button(body,label,()=>{if(confirm(prompt))call(op,key?{key}:{})},op==='again'?'':'danger')
       }
     },'square','dots-horizontal',true)
-    menu(head,d.name,[['Apparaat verwijderen','remove',d.name+' met alle knoppen en schakelaars verwijderen?']])
+    menu(head,d.name,[[this.t('Remove device'),'remove',this.t('Remove {name} and all its buttons and switches?',d.name)]])
     const group=(title,action,fn)=>{
       const row=el(card,'div','row heading')
       el(row,'h3','',title)
       button(row,action,fn,'accent','plus')
     }
-    group('Knoppen','Inleren',()=>this.learn(call))
+    group(this.t('Buttons'),this.t('Learn'),()=>this.learn(call))
     if(keys.length){
       const list=el(card,'div','list')
       for(const [key,item] of keys){
         const row=el(list,'div','row')
-        icon(row,/^(aan|uit)$/i.test(item.name)?'power':'remote')
+        icon(row,/^(aan|uit|on|off)$/i.test(item.name)?'power':'remote')
         el(row,'div','',item.name)
-        menu(row,item.name,[['Opnieuw inleren','again','Code voor '+item.name+' vervangen?',key],['Knop verwijderen','forget','Knop '+item.name+' verwijderen?',key]])
+        menu(row,item.name,[[this.t('Relearn'),'again',this.t('Replace the code for {name}?',item.name),key],[this.t('Remove button'),'forget',this.t('Remove button {name}?',item.name),key]])
       }
-    }else el(card,'p','','Nog geen knoppen ingeleerd.')
-    group('Schakelaars','Nieuw',()=>this.pair(d,keys,call))
+    }else el(card,'p','',this.t('No buttons learned yet.'))
+    group(this.t('Switches'),this.t('New'),()=>this.pair(d,keys,call))
     const pairs=Object.entries(d.switches||{})
     if(pairs.length){
       const list=el(card,'div','list')
@@ -206,13 +271,13 @@ class IRManagerPanel extends HTMLElement {
         const row=el(list,'div','row')
         icon(row,'toggle-switch-outline')
         const item=el(row,'div','',pair.name)
-        el(item,'small','',[pair.on,pair.off].map(id=>d.keys[id]?.name||'Ontbreekt').join(' / '))
-        menu(row,pair.name,[['Schakelaar verwijderen','unpair','Schakelaar verwijderen en knoppen bewaren?',key]])
+        el(item,'small','',[pair.on,pair.off].map(id=>d.keys[id]?.name||this.t('Missing')).join(' / '))
+        menu(row,pair.name,[[this.t('Remove switch'),'unpair',this.t('Remove the switch and keep the buttons?'),key]])
       }
-    }else el(card,'p','','Combineer twee knoppen tot één schakelaar.')
+    }else el(card,'p','',this.t('Combine two buttons into a switch.'))
     const footer=el(card,'footer','row')
     el(footer,'span','','IR Manager v'+VERSION)
-    button(footer,'Vernieuwen',()=>this.run('list'),'','refresh')
+    button(footer,this.t('Refresh'),()=>this.run('list'),'','refresh')
   }
   open(title){
     const dialog=this.dialog
@@ -220,7 +285,7 @@ class IRManagerPanel extends HTMLElement {
     dialog.setAttribute('aria-label',title)
     const row=el(dialog,'div','row')
     el(row,'h2','',title)
-    button(row,'Sluiten',()=>dialog.close(),'square','close',true)
+    button(row,this.t('Close'),()=>dialog.close(),'square','close',true)
     const body=el(dialog,'div')
     this.feedback=el(dialog,'output')
     dialog.showModal()
@@ -237,48 +302,48 @@ class IRManagerPanel extends HTMLElement {
   select(f,title,choices){
     const field=el(el(f,'label','',title),'select')
     field.required=true
-    field.add(new Option('Kies…',''))
+    field.add(new Option(this.t('Select…'),''))
     for(const [id,name] of choices)field.add(new Option(name,id))
     return field
   }
   add(){
-    const body=this.open('Apparaat toevoegen')
+    const body=this.open(this.t('Add device'))
     const ids=this.data.remotes
     if(!ids.length){
-      el(body,'p','','Geen BroadLink gevonden. Controleer de integratie en de remote-entiteit.')
-      button(body,'Vernieuwen',()=>this.run('list'))
+      el(body,'p','',this.t('No BroadLink found. Check the integration and remote entity.'))
+      button(body,this.t('Refresh'),()=>this.run('list'))
       return
     }
-    const {f}=this.form(body,'Apparaatnaam',name=>this.run('add',{name,remote:remote.value}))
+    const {f}=this.form(body,this.t('Device name'),name=>this.run('add',{name,remote:remote.value}))
     const remote=this.select(f,'BroadLink',ids.map(id=>[id,this.h.states[id]?.attributes?.friendly_name||id]))
     if(ids.length===1)remote.value=ids[0]
-    el(f,'button','primary','Toevoegen')
+    el(f,'button','primary',this.t('Add'))
   }
   learn(call){
-    const body=this.open('Knop inleren')
-    const {f,name}=this.form(body,'Knopnaam',name=>call('learn',{name}))
-    name.placeholder='Bijv. Aan'
+    const body=this.open(this.t('Learn button'))
+    const {f,name}=this.form(body,this.t('Button name'),name=>call('learn',{name}))
+    name.placeholder=this.t('e.g. On')
     name.setAttribute('list','suggesties')
     const list=el(f,'datalist')
     list.id='suggesties'
-    for(const label of ['Aan','Uit','Aan/uit','Volume +','Volume −','Dempen','HDMI 1','HDMI 2','Menu','OK','Terug'])list.append(new Option(label,label))
-    el(f,'p','','Houd je afstandsbediening klaar. Druk pas als de led continu wit brandt.')
-    el(f,'button','primary','Inleren')
+    for(const label of [this.t('On'),this.t('Off'),this.t('Power'),'Volume +','Volume −',this.t('Mute'),'HDMI 1','HDMI 2','Menu','OK',this.t('Back')])list.append(new Option(label,label))
+    el(f,'p','',this.t('Have your remote ready. Wait for a solid white LED before pressing the button.'))
+    el(f,'button','primary',this.t('Learn'))
   }
   pair(d,keys,call){
-    const body=this.open('Schakelaar maken')
-    if(keys.length<2){el(body,'p','','Leer eerst twee verschillende knoppen in.');return}
-    const {f,name}=this.form(body,'Naam',name=>call('pair',{name,on:on.value,off:off.value}))
+    const body=this.open(this.t('Create switch'))
+    if(keys.length<2){el(body,'p','',this.t('Learn two different buttons first.'));return}
+    const {f,name}=this.form(body,this.t('Name'),name=>call('pair',{name,on:on.value,off:off.value}))
     name.value=d.name
     const choices=keys.map(([id,item])=>[id,item.name])
-    const on=this.select(f,'Aan',choices)
-    const off=this.select(f,'Uit',choices)
+    const on=this.select(f,this.t('On'),choices)
+    const off=this.select(f,this.t('Off'),choices)
     for(const [id,label] of choices){
-      if(label.toLowerCase()==='aan')on.value=id
-      if(label.toLowerCase()==='uit')off.value=id
+      if(/^(aan|on)$/i.test(label))on.value=id
+      if(/^(uit|off)$/i.test(label))off.value=id
     }
-    el(f,'p','','De stand volgt de laatst verzonden opdracht. De fysieke afstandsbediening geeft geen status door.')
-    el(f,'button','primary','Schakelaar maken')
+    el(f,'p','',this.t('The switch reflects the last command sent. Physical remote presses are not detected.'))
+    el(f,'button','primary',this.t('Create switch'))
   }
 }
 if(!customElements.get(tag))customElements.define(tag,IRManagerPanel)

@@ -8,10 +8,12 @@ from homeassistant.components import frontend, panel_custom, websocket_api as ws
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 DOMAIN = "ir_manager"
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PATH = "ir-manager"
 VERSION = "1.1.0"
 URL = "/ir_manager_static/panel.js"
@@ -48,7 +50,7 @@ def remotes(hass):
 async def transmit(hass, device, key, learn=False, context=None):
     target = device["remote"]
     if target not in remotes(hass) or not hass.states.get(target) or hass.states.get(target).state in ("unknown","unavailable"):
-        raise HomeAssistantError("BroadLink niet beschikbaar. Controleer de integratie en verbinding.")
+        raise HomeAssistantError("BroadLink unavailable. Check your connection and integration.")
     data = {"entity_id":target, "device":"ir_manager_"+device["id"], "command":key}
     if learn:
         data.update(command_type="ir", timeout=30)
@@ -61,9 +63,9 @@ async def transmit(hass, device, key, learn=False, context=None):
 def label(msg, items):
     value = msg.get("name","").strip()
     if not 1 <= len(value) <= 60:
-        raise ValueError("Vul een naam van maximaal 60 tekens in.")
+        raise ValueError("Enter a name of up to 60 characters.")
     if any(item["name"].casefold()==value.casefold() for item in items.values()):
-        raise ValueError("Deze naam bestaat al.")
+        raise ValueError("This name is already in use.")
     return value
 
 async def change(hass, entry, msg, context):
@@ -71,7 +73,7 @@ async def change(hass, entry, msg, context):
     op = msg["op"]
     if op == "add":
         if msg.get("remote") not in remotes(hass):
-            raise ValueError("Selecteer een BroadLink.")
+            raise ValueError("Select a BroadLink remote.")
         uid = uuid4().hex
         devices[uid] = dict(id=uid, name=label(msg,devices), remote=msg["remote"], keys={})
     else:
@@ -85,7 +87,7 @@ async def change(hass, entry, msg, context):
         elif op == "pair":
             on, off = msg.get("on"), msg.get("off")
             if on == off or on not in keys or off not in keys:
-                raise ValueError("Kies twee verschillende knoppen van dit apparaat.")
+                raise ValueError("Select two different buttons on this device.")
             pairs = device.setdefault("switches", {})
             pairs[uuid4().hex] = dict(name=label(msg, pairs), on=on, off=off)
         elif op == "unpair":
@@ -95,11 +97,11 @@ async def change(hass, entry, msg, context):
         else:
             key = msg["key"]
             if key not in keys:
-                raise ValueError("Knop bestaat niet meer.")
+                raise ValueError("Button no longer exists.")
             if op == "forget":
                 for pair in device.get("switches", {}).values():
                     if key in (pair["on"], pair["off"]):
-                        raise ValueError(f"Verwijder eerst de schakelaar {pair['name']}.")
+                        raise ValueError("Remove the linked switch first.")
                 del keys[key]
             else:
                 await transmit(hass,device,key,op=="again",context)
@@ -116,17 +118,17 @@ async def change(hass, entry, msg, context):
 @ws.async_response
 async def manage(hass, connection, msg):
     if not connection.user.is_admin:
-        connection.send_error(msg["id"],"unauthorized","Beheerdersrechten vereist.")
+        connection.send_error(msg["id"],"unauthorized","Administrator access required.")
         return
     try:
         entry, lock = hass.data[DOMAIN]
         if msg["op"] != "list":
             if lock.locked():
-                raise ValueError("Er loopt al een opdracht.")
+                raise ValueError("Another command is in progress.")
             async with lock:
                 await change(hass,entry,msg,connection.context(msg))
         connection.send_result(msg["id"],dict(devices=entry.data["devices"],remotes=remotes(hass), last=dict(hass.data.get(DOMAIN + "_last", {}))))
     except KeyError:
-        connection.send_error(msg["id"],"missing","Ververs de pagina en controleer de integratie.")
+        connection.send_error(msg["id"],"missing","Refresh the page and check the integration.")
     except Exception as exc:
-        connection.send_error(msg["id"],"failed",str(exc) or "Geen reactie binnen de tijd.")
+        connection.send_error(msg["id"],"failed",str(exc) or "Request timed out.")

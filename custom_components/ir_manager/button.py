@@ -9,7 +9,7 @@ def device_info(device):
     return dr.DeviceInfo(
         identifiers={(DOMAIN, device["id"])},
         name=device["name"],
-        model="IR-apparaat",
+        model="IR device",
     )
 
 
@@ -74,6 +74,6 @@ class IRButton(ButtonEntity):
     async def async_press(self):
         entry, lock = self.hass.data[DOMAIN]
         if lock.locked():
-            raise HomeAssistantError("IR Manager is bezig.")
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="busy")
         async with lock:
             await transmit(self.hass,self.device,self.unique_id,context=self._context)
